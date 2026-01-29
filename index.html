@@ -1,0 +1,1058 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dutar Tuner</title>
+    <style>
+        :root {
+            --primary: #007AFF;
+            --success: #34C759;
+            --warning: #FF9500;
+            --danger: #FF3B30;
+            --dark: #1C1C1E;
+            --light: #F2F2F7;
+            --gray: #8E8E93;
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --blur-bg: rgba(28, 28, 30, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #1C1C1E 0%, #2C2C2E 100%);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .test-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(90deg, #FF3B30, #FF9500);
+            color: white;
+            text-align: center;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            z-index: 1000;
+            box-shadow: 0 2px 15px rgba(255, 59, 48, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+
+        .developer-info {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            color: var(--gray);
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 380px;
+            background: var(--blur-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .menu-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: none;
+            border: none;
+            color: var(--light);
+            font-size: 22px;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 8px;
+            transition: background 0.2s;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-btn:active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            background: linear-gradient(45deg, #64D2FF, #5AC8FA);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .tuner-display {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .frequency {
+            font-size: 52px;
+            font-weight: 700;
+            margin: 12px 0;
+            color: white;
+            transition: all 0.3s ease;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .note-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 16px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .note {
+            font-size: 42px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .status {
+            font-size: 16px;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 18px;
+            background: var(--gray);
+            color: white;
+            transition: all 0.3s ease;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .status.correct {
+            background: var(--success);
+        }
+
+        .status.low {
+            background: var(--warning);
+        }
+
+        .status.high {
+            background: var(--danger);
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .primary-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 54px;
+        }
+
+        .primary-btn:active {
+            transform: scale(0.98);
+            background: #0056CC;
+        }
+
+        .primary-btn.stop {
+            background: var(--danger);
+        }
+
+        .primary-btn.stop:active {
+            background: #D70015;
+        }
+
+        .note-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+
+        .note-btn {
+            background: var(--card-bg);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 6px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 44px;
+        }
+
+        .note-btn:active {
+            transform: scale(0.95);
+        }
+
+        .note-btn.active {
+            background: var(--primary);
+        }
+
+        .history {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 14px;
+            max-height: 140px;
+            overflow-y: auto;
+        }
+
+        .history h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: var(--gray);
+        }
+
+        .history-item {
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-time {
+            color: var(--gray);
+            font-size: 12px;
+            min-width: 50px;
+        }
+
+        .history-note {
+            font-weight: 600;
+            margin: 0 8px;
+        }
+
+        .history-status {
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .history-status.correct {
+            background: var(--success);
+        }
+
+        .history-status.low {
+            background: var(--warning);
+        }
+
+        .history-status.high {
+            background: var(--danger);
+        }
+
+        .hidden {
+            opacity: 0;
+        }
+
+        /* Menu Styles */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: flex-end;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .menu-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .menu-panel {
+            width: 85%;
+            max-width: 300px;
+            background: var(--blur-bg);
+            backdrop-filter: blur(30px);
+            height: 100%;
+            padding: 18px;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .menu-overlay.active .menu-panel {
+            transform: translateX(0);
+        }
+
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .menu-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .close-menu {
+            background: none;
+            border: none;
+            color: var(--light);
+            font-size: 22px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 8px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-menu:active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .menu-section {
+            margin-bottom: 22px;
+        }
+
+        .menu-section-title {
+            font-size: 15px;
+            color: var(--gray);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .language-option {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            background: var(--card-bg);
+            border-radius: 10px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .language-option:active {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .language-option.active {
+            background: var(--primary);
+        }
+
+        .language-flag {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 11px;
+        }
+
+        .language-name {
+            flex: 1;
+            font-size: 15px;
+        }
+
+        .language-check {
+            color: var(--success);
+            font-size: 16px;
+        }
+
+        /* Android optimallashtirish */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 16px;
+                border-radius: 16px;
+            }
+            
+            .frequency {
+                font-size: 46px;
+                min-height: 60px;
+            }
+            
+            .note {
+                font-size: 36px;
+            }
+            
+            .status {
+                font-size: 14px;
+                padding: 6px 12px;
+            }
+            
+            .note-selector {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .primary-btn {
+                font-size: 15px;
+                padding: 14px;
+                min-height: 50px;
+            }
+            
+            .test-banner {
+                font-size: 14px;
+                padding: 10px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .container {
+                padding: 14px;
+            }
+            
+            .frequency {
+                font-size: 40px;
+            }
+            
+            .note {
+                font-size: 32px;
+            }
+            
+            .note-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-banner" id="testBanner">
+        Ilova test rejimida ishlayabdi
+    </div>
+    
+    <div class="developer-info">
+        Jubatxanov Nurlan
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <button class="menu-btn">☰</button>
+            <h1 id="appTitle">Dutar Tuner</h1>
+            <p id="appSubtitle">Dutaringizni aniq sozlang</p>
+        </div>
+        
+        <div class="tuner-display">
+            <div class="frequency" id="frequencyDisplay">-- Hz</div>
+            <div class="note-display">
+                <div class="note" id="noteDisplay">--</div>
+                <div class="status" id="statusDisplay">Tanlang</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="startBtn" class="primary-btn">
+                <span>🎤</span> <span id="startBtnText">Mikrofondi ishge túsiriw</span>
+            </button>
+        </div>
+        
+        <div class="note-selector" id="noteButtons"></div>
+        
+        <div class="history">
+            <h3 id="historyTitle">Sozlash tarixi</h3>
+            <div id="historyList">
+                <div class="history-item">
+                    <span class="history-time">--:--:--</span>
+                    <span class="history-note">--</span>
+                    <span class="history-status">Tanlang</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu Panel -->
+    <div class="menu-overlay">
+        <div class="menu-panel">
+            <div class="menu-header">
+                <div class="menu-title" id="menuTitle">Sozlamalar</div>
+                <button class="close-menu">✕</button>
+            </div>
+            
+            <div class="menu-section">
+                <div class="menu-section-title" id="languageTitle">Tilni tanlang</div>
+                <div class="language-option active" data-lang="uz">
+                    <div class="language-flag" style="background: #1E90FF; color: white;">UZ</div>
+                    <div class="language-name">O'zbek</div>
+                    <div class="language-check">✓</div>
+                </div>
+                <div class="language-option" data-lang="ru">
+                    <div class="language-flag" style="background: #D90000; color: white;">RU</div>
+                    <div class="language-name">Русский</div>
+                    <div class="language-check">✓</div>
+                </div>
+                <div class="language-option" data-lang="en">
+                    <div class="language-flag" style="background: #00247D; color: white;">EN</div>
+                    <div class="language-name">English</div>
+                    <div class="language-check">✓</div>
+                </div>
+                <div class="language-option" data-lang="fr">
+                    <div class="language-flag" style="background: #ED2939; color: white;">FR</div>
+                    <div class="language-name">Français</div>
+                    <div class="language-check">✓</div>
+                </div>
+                <div class="language-option" data-lang="de">
+                    <div class="language-flag" style="background: #000000; color: #FFCC00;">DE</div>
+                    <div class="language-name">Deutsch</div>
+                    <div class="language-check">✓</div>
+                </div>
+                <div class="language-option" data-lang="zh">
+                    <div class="language-flag" style="background: #DE2910; color: #FFDE00;">ZH</div>
+                    <div class="language-name">中文</div>
+                    <div class="language-check">✓</div>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <div class="menu-section-title" id="aboutTitle">Ilova haqida</div>
+                <div style="padding: 14px; background: var(--card-bg); border-radius: 10px; font-size: 13px; line-height: 1.5;">
+                    <p><strong id="appName">Dutar Tuner</strong></p>
+                    <p id="appVersion">Versiya: 1.0.0</p>
+                    <p id="appDeveloper">Ishlab chiqaruvchi: Jubatxanov Nurlan</p>
+                    <p id="appStatus">Ilova test rejimida ishlamoqda</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tarjimalar bazasi
+        const translations = {
+            'uz': {
+                'appTitle': 'Dutar Tuner',
+                'appSubtitle': 'Dutaringizni aniq sozlang',
+                'startBtn': 'Mikrofondi ishge túsiriw',
+                'stopBtn': 'Toxtatish',
+                'historyTitle': 'Sozlash tarixi',
+                'menuTitle': 'Sozlamalar',
+                'languageTitle': 'Tilni tanlang',
+                'aboutTitle': 'Ilova haqida',
+                'appName': 'Dutar Tuner',
+                'appVersion': 'Versiya: 1.0.0',
+                'appDeveloper': 'Ishlab chiqaruvchi: Jubatxanov Nurlan',
+                'appStatus': 'Ilova test rejimida ishlamoqda',
+                'testBanner': 'Ilova test rejimida ishlayabdi',
+                'selectNote': 'Nota tanlang!',
+                'correct': 'To\'g\'ri',
+                'low': 'Tómen',
+                'high': 'Joqarı',
+                'select': 'Tanlang'
+            },
+            'ru': {
+                'appTitle': 'Тюнер Для Дутара',
+                'appSubtitle': 'Точная настройка вашего дутара',
+                'startBtn': 'Включить микрофон',
+                'stopBtn': 'Остановить',
+                'historyTitle': 'История настройки',
+                'menuTitle': 'Настройки',
+                'languageTitle': 'Выберите язык',
+                'aboutTitle': 'О приложении',
+                'appName': 'Тюнер Для Дутара',
+                'appVersion': 'Версия: 1.0.0',
+                'appDeveloper': 'Разработчик: Жубатканов Нурлан',
+                'appStatus': 'Приложение работает в тестовом режиме',
+                'testBanner': 'Приложение работает в тестовом режиме',
+                'selectNote': 'Выберите ноту!',
+                'correct': 'Правильно',
+                'low': 'Низко',
+                'high': 'Высоко',
+                'select': 'Выберите'
+            },
+            'en': {
+                'appTitle': 'Dutar Tuner',
+                'appSubtitle': 'Tune your dutar accurately',
+                'startBtn': 'Start Microphone',
+                'stopBtn': 'Stop',
+                'historyTitle': 'Tuning History',
+                'menuTitle': 'Settings',
+                'languageTitle': 'Select Language',
+                'aboutTitle': 'About App',
+                'appName': 'Dutar Tuner',
+                'appVersion': 'Version: 1.0.0',
+                'appDeveloper': 'Developer: Jubatxanov Nurlan',
+                'appStatus': 'App is running in test mode',
+                'testBanner': 'App is running in test mode',
+                'selectNote': 'Select a note!',
+                'correct': 'Correct',
+                'low': 'Low',
+                'high': 'High',
+                'select': 'Select'
+            },
+            'fr': {
+                'appTitle': 'Accordeur de Dutar',
+                'appSubtitle': 'Accordez votre dutar avec précision',
+                'startBtn': 'Démarrer le microphone',
+                'stopBtn': 'Arrêter',
+                'historyTitle': 'Historique d\'accordage',
+                'menuTitle': 'Paramètres',
+                'languageTitle': 'Choisir la langue',
+                'aboutTitle': 'À propos de l\'application',
+                'appName': 'Accordeur de Dutar',
+                'appVersion': 'Version: 1.0.0',
+                'appDeveloper': 'Développeur: Jubatxanov Nurlan',
+                'appStatus': 'L\'application fonctionne en mode test',
+                'testBanner': 'L\'application fonctionne en mode test',
+                'selectNote': 'Sélectionnez une note!',
+                'correct': 'Correct',
+                'low': 'Bas',
+                'high': 'Haut',
+                'select': 'Sélectionner'
+            },
+            'de': {
+                'appTitle': 'Dutar Stimmer',
+                'appSubtitle': 'Stimmen Sie Ihre Dutar präzise',
+                'startBtn': 'Mikrofon starten',
+                'stopBtn': 'Stopp',
+                'historyTitle': 'Stimmverlauf',
+                'menuTitle': 'Einstellungen',
+                'languageTitle': 'Sprache auswählen',
+                'aboutTitle': 'Über die App',
+                'appName': 'Dutar Stimmer',
+                'appVersion': 'Version: 1.0.0',
+                'appDeveloper': 'Entwickler: Jubatxanov Nurlan',
+                'appStatus': 'App läuft im Testmodus',
+                'testBanner': 'App läuft im Testmodus',
+                'selectNote': 'Wählen Sie eine Note!',
+                'correct': 'Richtig',
+                'low': 'Tief',
+                'high': 'Hoch',
+                'select': 'Auswählen'
+            },
+            'zh': {
+                'appTitle': '都塔尔调音器',
+                'appSubtitle': '精确调音您的都塔尔',
+                'startBtn': '启动麦克风',
+                'stopBtn': '停止',
+                'historyTitle': '调音历史',
+                'menuTitle': '设置',
+                'languageTitle': '选择语言',
+                'aboutTitle': '关于应用',
+                'appName': '都塔尔调音器',
+                'appVersion': '版本: 1.0.0',
+                'appDeveloper': '开发者: Jubatxanov Nurlan',
+                'appStatus': '应用程序在测试模式下运行',
+                'testBanner': '应用程序在测试模式下运行',
+                'selectNote': '请选择一个音符!',
+                'correct': '正确',
+                'low': '低',
+                'high': '高',
+                'select': '选择'
+            }
+        };
+
+        const notes = [
+            { name: 'Do', freq: 523 },
+            { name: 'Do#', freq: 554 },
+            { name: 'Re', freq: 587 },
+            { name: 'Re#', freq: 622 },
+            { name: 'Mi', freq: 659 },
+            { name: 'Fa', freq: 698 },
+            { name: 'Fa#', freq: 739 },
+            { name: 'Co', freq: 783 },
+            { name: 'Co#', freq: 830 },
+            { name: 'Li', freq: 879 },
+            { name: 'Li#', freq: 932 },
+            { name: 'Si', freq: 987 }
+        ];
+
+        let audioContext;
+        let analyser;
+        let scriptProcessor;
+        let isRunning = false;
+        let currentFreqTimeout;
+        let selectedNote = null;
+        let pitchHistory = [];
+        let currentLanguage = 'uz';
+
+        // Tarjima funksiyasi
+        function translate(key) {
+            return translations[currentLanguage][key] || key;
+        }
+
+        // Interfeysni tarjima qilish
+        function updateInterface() {
+            document.getElementById('appTitle').textContent = translate('appTitle');
+            document.getElementById('appSubtitle').textContent = translate('appSubtitle');
+            document.getElementById('startBtnText').textContent = translate('startBtn');
+            document.getElementById('historyTitle').textContent = translate('historyTitle');
+            document.getElementById('menuTitle').textContent = translate('menuTitle');
+            document.getElementById('languageTitle').textContent = translate('languageTitle');
+            document.getElementById('aboutTitle').textContent = translate('aboutTitle');
+            document.getElementById('appName').textContent = translate('appName');
+            document.getElementById('appVersion').textContent = translate('appVersion');
+            document.getElementById('appDeveloper').textContent = translate('appDeveloper');
+            document.getElementById('appStatus').textContent = translate('appStatus');
+            document.getElementById('testBanner').textContent = translate('testBanner');
+            
+            // Agar nota tanlanmagan bo'lsa
+            if (!selectedNote) {
+                document.getElementById('statusDisplay').textContent = translate('select');
+            }
+            
+            // Tugma matnini yangilash
+            const startBtn = document.getElementById('startBtn');
+            if (isRunning) {
+                startBtn.querySelector('#startBtnText').textContent = translate('stopBtn');
+            } else {
+                startBtn.querySelector('#startBtnText').textContent = translate('startBtn');
+            }
+        }
+
+        // Menu boshqaruvi
+        const menuBtn = document.querySelector('.menu-btn');
+        const menuOverlay = document.querySelector('.menu-overlay');
+        const closeMenuBtn = document.querySelector('.close-menu');
+        const languageOptions = document.querySelectorAll('.language-option');
+
+        menuBtn.addEventListener('click', () => {
+            menuOverlay.classList.add('active');
+        });
+
+        closeMenuBtn.addEventListener('click', () => {
+            menuOverlay.classList.remove('active');
+        });
+
+        menuOverlay.addEventListener('click', (e) => {
+            if (e.target === menuOverlay) {
+                menuOverlay.classList.remove('active');
+            }
+        });
+
+        // Til tanlash
+        languageOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                const lang = option.getAttribute('data-lang');
+                if (lang !== currentLanguage) {
+                    // Faqat tanlangan tilni belgilash
+                    languageOptions.forEach(opt => {
+                        opt.classList.remove('active');
+                    });
+                    option.classList.add('active');
+                    currentLanguage = lang;
+                    
+                    // Interfeysni yangilash
+                    updateInterface();
+                }
+            });
+        });
+
+        // Nota tugmalarini yaratish
+        function createNoteButtons() {
+            const noteButtonsContainer = document.getElementById('noteButtons');
+            notes.forEach(note => {
+                const button = document.createElement('button');
+                button.className = 'note-btn';
+                button.textContent = note.name;
+                button.onclick = () => selectNote(note);
+                noteButtonsContainer.appendChild(button);
+            });
+        }
+
+        function selectNote(note) {
+            selectedNote = note;
+            document.getElementById('noteDisplay').textContent = note.name;
+            document.querySelectorAll('.note-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent === note.name);
+            });
+        }
+
+        function autoCorrelate(buf, sampleRate) {
+            var SIZE = buf.length;
+            var rms = 0;
+            for (var i = 0; i < SIZE; i++) {
+                var val = buf[i];
+                rms += val * val;
+            }
+            rms = Math.sqrt(rms / SIZE);
+            if (rms < 0.01) return -1;
+
+            var r1 = 0, r2 = SIZE - 1, thres = 0.2;
+            for (var i = 0; i < SIZE / 2; i++) {
+                if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+            }
+            for (var i = 1; i < SIZE / 2; i++) {
+                if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
+            }
+            buf = buf.slice(r1, r2);
+            SIZE = buf.length;
+
+            var c = new Array(SIZE).fill(0);
+            for (var i = 0; i < SIZE; i++) {
+                for (var j = 0; j < SIZE - i; j++) {
+                    c[i] += buf[j] * buf[j + i];
+                }
+            }
+
+            var d = 0;
+            while (d < SIZE - 1 && c[d] > c[d + 1]) d++;
+
+            var maxval = -1, maxpos = -1;
+            for (var i = d; i < SIZE; i++) {
+                if (c[i] > maxval) {
+                    maxval = c[i];
+                    maxpos = i;
+                }
+            }
+
+            var T0 = maxpos;
+            var x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
+            var a = (x1 + x3 - 2 * x2) / 8;
+            var b = x3 - x1;
+            if (a === 0) return sampleRate / T0;
+            var fine = T0 + b / (8 * a);
+            return sampleRate / fine;
+        }
+
+        function getPitch() {
+            const buf = new Float32Array(2048);
+            analyser.getFloatTimeDomainData(buf);
+            return autoCorrelate(buf, audioContext.sampleRate);
+        }
+
+        function findNearestNote(freq) {
+            if (freq <= 0) return { name: '--', freq: 0 };
+            let nearest = notes[0];
+            let minDiff = Math.abs(freq - nearest.freq);
+            for (let note of notes) {
+                let diff = Math.abs(freq - note.freq);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    nearest = note;
+                }
+            }
+            return nearest;
+        }
+
+        function updateHistory(pitch, nearest, status) {
+            if (pitch <= 0 || !selectedNote) return;
+            const time = new Date().toLocaleTimeString();
+            const statusClass = status === translate('correct') ? 'correct' : 
+                               status === translate('low') ? 'low' : 'high';
+            
+            const entry = {
+                time,
+                note: nearest.name,
+                frequency: Math.round(pitch),
+                status,
+                statusClass
+            };
+            
+            pitchHistory.unshift(entry);
+            if (pitchHistory.length > 5) pitchHistory.pop();
+            
+            const historyEl = document.getElementById('historyList');
+            historyEl.innerHTML = pitchHistory.length > 0 
+                ? pitchHistory.map(item => `
+                    <div class="history-item">
+                        <span class="history-time">${item.time}</span>
+                        <span class="history-note">${item.note}</span>
+                        <span class="history-status ${item.statusClass}">${item.status}</span>
+                    </div>
+                `).join('')
+                : `<div class="history-item">
+                    <span class="history-time">--:--:--</span>
+                    <span class="history-note">--</span>
+                    <span class="history-status">${translate('select')}</span>
+                </div>`;
+        }
+
+        function updateDisplay() {
+            if (!isRunning) return;
+            const pitch = getPitch();
+            const freqEl = document.getElementById('frequencyDisplay');
+            const noteEl = document.getElementById('noteDisplay');
+            const statusEl = document.getElementById('statusDisplay');
+
+            if (pitch > 0) {
+                freqEl.textContent = Math.round(pitch) + ' Hz';
+                freqEl.classList.remove('hidden');
+                
+                if (currentFreqTimeout) clearTimeout(currentFreqTimeout);
+                currentFreqTimeout = setTimeout(() => {
+                    freqEl.classList.add('hidden');
+                }, 10000);
+
+                const nearest = findNearestNote(pitch);
+                if (selectedNote) {
+                    const diff = pitch - selectedNote.freq;
+                    const tolerance = 5; // ±5 Hz ichida to'g'ri
+                    let status = '';
+                    let statusClass = '';
+                    
+                    if (Math.abs(diff) < tolerance && nearest.name === selectedNote.name) {
+                        status = translate('correct');
+                        statusClass = 'correct';
+                    } else if (diff < 0) {
+                        status = translate('low');
+                        statusClass = 'low';
+                    } else {
+                        status = translate('high');
+                        statusClass = 'high';
+                    }
+                    
+                    statusEl.textContent = status;
+                    statusEl.className = `status ${statusClass}`;
+
+                    // Har 5 soniyada tarixni yangilash
+                    const now = Date.now();
+                    if (!window.lastHistoryUpdate || now - window.lastHistoryUpdate >= 5000) {
+                        updateHistory(pitch, nearest, status);
+                        window.lastHistoryUpdate = now;
+                    }
+                } else {
+                    noteEl.textContent = '--';
+                    statusEl.textContent = translate('selectNote');
+                    statusEl.className = 'status';
+                }
+            } else {
+                freqEl.textContent = '-- Hz';
+                freqEl.classList.add('hidden');
+                if (!selectedNote) {
+                    noteEl.textContent = '--';
+                    statusEl.textContent = translate('selectNote');
+                    statusEl.className = 'status';
+                }
+            }
+            requestAnimationFrame(updateDisplay);
+        }
+
+        async function startTuner() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const microphone = audioContext.createMediaStreamSource(stream);
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 2048;
+                scriptProcessor = audioContext.createScriptProcessor(2048, 1, 1);
+                microphone.connect(analyser);
+                analyser.connect(scriptProcessor);
+                scriptProcessor.connect(audioContext.destination);
+                isRunning = true;
+                window.lastHistoryUpdate = Date.now();
+                updateDisplay();
+                
+                const startBtn = document.getElementById('startBtn');
+                startBtn.querySelector('#startBtnText').textContent = translate('stopBtn');
+                startBtn.classList.add('stop');
+                startBtn.onclick = stopTuner;
+            } catch (err) {
+                alert('Mikrofon ruxsati kerak! Xato: ' + err.message);
+            }
+        }
+
+        function stopTuner() {
+            isRunning = false;
+            if (audioContext) {
+                audioContext.close();
+            }
+            
+            document.getElementById('frequencyDisplay').textContent = '-- Hz';
+            document.getElementById('frequencyDisplay').classList.add('hidden');
+            document.getElementById('noteDisplay').textContent = '--';
+            document.getElementById('statusDisplay').textContent = translate('select');
+            document.getElementById('statusDisplay').className = 'status';
+            
+            selectedNote = null;
+            pitchHistory = [];
+            document.getElementById('historyList').innerHTML = `
+                <div class="history-item">
+                    <span class="history-time">--:--:--</span>
+                    <span class="history-note">--</span>
+                    <span class="history-status">${translate('select')}</span>
+                </div>
+            `;
+            
+            document.querySelectorAll('.note-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            const startBtn = document.getElementById('startBtn');
+            startBtn.querySelector('#startBtnText').textContent = translate('startBtn');
+            startBtn.classList.remove('stop');
+            startBtn.onclick = startTuner;
+        }
+
+        // Dasturni ishga tushirish
+        createNoteButtons();
+        document.getElementById('startBtn').onclick = startTuner;
+        updateInterface();
+    </script>
+</body>
+</html>
